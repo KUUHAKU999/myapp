@@ -2,9 +2,11 @@ name: ci-cd
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
   pull_request:
-    branches: [main]
+    branches:
+      - main
 
 env:
   LOCAL_IMAGE: localhost/myapp:${{ github.sha }}
@@ -33,9 +35,13 @@ jobs:
 
       - name: Smoke test container
         run: |
-          podman run -d --name smoke -p 8080:8080 $LOCAL_IMAGE
+          podman run -d --rm --name smoke -p 8080:8080 $LOCAL_IMAGE
           sleep 8
-          curl -fsS http://127.0.0.1:8080/ || (podman logs smoke && exit 1)
+          if ! curl -fsS http://127.0.0.1:8080/; then
+            podman logs smoke
+            podman rm -f smoke
+            exit 1
+          fi
           podman rm -f smoke
 
       - name: Simpan image sebagai arsip
@@ -45,7 +51,7 @@ jobs:
         uses: aquasecurity/trivy-action@master
         with:
           input: image.tar
-          CRITICAL: CRITICAL,HIGH
+          severity: CRITICAL,HIGH
           exit-code: "1"
           ignore-unfixed: true
 
