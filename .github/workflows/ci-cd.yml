@@ -45,7 +45,7 @@ jobs:
         uses: aquasecurity/trivy-action@master
         with:
           input: image.tar
-          severity: CRITICAL,HIGH
+          CRITICAL: CRITICAL,HIGH
           exit-code: "1"
           ignore-unfixed: true
 
